@@ -1,0 +1,44 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:  # Permite executar manualmente pelo GitHub
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller>=6.0.0
+
+      - name: Gerar ícone
+        run: python create_icon.py
+
+      - name: Build executável com PyInstaller
+        run: |
+          pyinstaller --noconfirm --onefile --windowed ^
+            --name "LucasAcrilicos_PDV" ^
+            --icon "logo.ico" ^
+            --add-data "logo.ico;." ^
+            --add-data "837db9fa-5d28-45ab-b294-4676fbc1f2a1.png;." ^
+            main.py
+
+      - name: Upload executável
+        uses: actions/upload-artifact@v4
+        with:
+          name: LucasAcrilicos_PDV_Windows
+          path: dist/LucasAcrilicos_PDV.exe
+          retention-days: 90
